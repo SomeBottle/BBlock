@@ -350,19 +350,25 @@
 	overflow: hidden;
 	right: 0;
 	bottom: 0;
-	margin: 0 5px 5px 0;
+	margin: 0 0 5px 0;
+	/* 
+		这里右侧用的是 padding 而不是 margin，是为了配合下面 mask-image 的淡出效果，
+		mask-image 的计算是不包含外边距 margin 的。
+		* 注意这会影响 BBlockPlayer.overflowX 方法的计算
+	*/
+	padding-right: 5px;
 }
 
 .bblock-wrapper .artist-scroll {
 	mask-image: linear-gradient(to right,
 			transparent 0,
 			#000 7px,
-			#000 calc(100% - 7px),
+			#000 calc(100% - 12px),
 			transparent 100%);
 	-webkit-mask-image: linear-gradient(to right,
 			transparent 0,
 			#000 7px,
-			#000 calc(100% - 7px),
+			#000 calc(100% - 12px),
 			transparent 100%);
 }
 

@@ -69,7 +69,11 @@ class BBlockPlayer {
 	static overflowX(parent, child) {
 		const parentRect = parent.getBoundingClientRect();
 		const childRect = child.getBoundingClientRect();
-		return Math.max(0, childRect.right - parentRect.right);
+		// 右侧可能有 padding，要计入在内
+		// 比如 artist-wrapper 使用 padding 而不是 margin 是为了配合 mask-image 的淡出效果 (mask-image 是不计入 margin 的)，让 artist 右侧到边界自然淡出
+		const paddingRight = parseFloat(getComputedStyle(parent).paddingRight);
+
+		return Math.max(0, childRect.right - parentRect.right + paddingRight);
 	}
 
 	/**
@@ -173,6 +177,7 @@ class BBlockPlayer {
 		this._e.innerHTML = `{{HTML}}`;
 		this._wrapperEl = this._e.querySelector('.bblock-wrapper');
 		this._coverEl = this._wrapperEl.querySelector('.cover');
+		this._titleWrapperEl = this._wrapperEl.querySelector('.title-wrapper');
 		this._titleEl = this._wrapperEl.querySelector('.title');
 		this._artistWrapperEl = this._wrapperEl.querySelector('.artist-wrapper');
 		this._artistEl = this._wrapperEl.querySelector('.artist');
@@ -266,14 +271,15 @@ class BBlockPlayer {
 		}
 
 		// 计算溢出宽度
-		let [titleOvf, artistOvf] = [BBlockPlayer.overflowX(this._wrapperEl, this._titleEl), BBlockPlayer.overflowX(this._wrapperEl, this._artistEl)];
+		let [titleOvf, artistOvf] = [BBlockPlayer.overflowX(this._titleWrapperEl, this._titleEl), BBlockPlayer.overflowX(this._artistWrapperEl, this._artistEl)];
 		// 如果溢出了就添加滚动效果
-		if (titleOvf > 0) {
+		// 这里用 1e-2 是为了避免浮点数计算误差导致的误判，有的是刚刚好，但是计算出来有小数点后 6 位的偏差
+		if (titleOvf > 1e-2) {
 			// 这里 +5px 让视觉上更舒适一些，避免文字紧贴边缘
 			this._titleEl.style.setProperty('--overflow-width', `${titleOvf + 5}px`);
 			this._titleEl.classList.add('moveAni');
 		}
-		if (artistOvf > 0) {
+		if (artistOvf > 1e-2) {
 			// 艺术家过长时，.artist-scroll 给艺术家这一行两侧添加淡出效果，优化视觉
 			this._artistWrapperEl.classList.add('artist-scroll');
 			this._artistEl.style.setProperty('--overflow-width', `${artistOvf + 10}px`);
